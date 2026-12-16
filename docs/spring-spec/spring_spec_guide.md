@@ -1,6 +1,6 @@
 # 압축 코일 스프링 시방서 자동 산출 가이드
 
-> **버전 v4.1 (공개판) · 2026-12-16 · 라이선스 CC BY 4.0 (출처 표기 시 자유 이용)**
+> **버전 v4.2 (공개판) · 2026-12-16 · 라이선스 CC BY 4.0 (출처 표기 시 자유 이용)**
 > 원본: https://github.com/grandir2/hesse-log/tree/main/docs/spring-spec
 >
 > **면책**: 이 문서는 AI가 스프링 설계 후보를 계산·정리하도록 돕는 절차서다. 계산 결과는 참고용이며, 최종 검증과 설계 책임은 설계자에게 있다. 특히 파손 시 안전 문제가 생기는 용도는 업체 시험·실측으로 반드시 확인한다.
@@ -525,13 +525,37 @@ SUS 계열은 표면처리 불필요. 시방서 표면 처리 칸에는 "세척/
 1. **코드를 실행하고 파일을 줄 수 있는 AI**: 부록 A 코드(파이썬 + ezdxf)의 값을 권장안으로 바꿔 실행하고, DXF 파일을 내려받을 수 있게 제공한다.
    - 1:1(mm), 측면도(외형선·코일·자유장 치수·선경 치수)와 정면도(외경·내경 원·외경 치수), 오른쪽에 시방서 표(도면 동반 모드).
    - 치수 문자에 공차를 함께 쓴다. 예: `자유장 19.5 ±0.5`.
-   - 가능하면 DXF를 그림으로 렌더링해 확인한 뒤 미리보기 이미지도 함께 보여 준다.
+   - 16-5-1 도면 작성 규칙을 따른다. 가능하면 DXF를 그림으로 렌더링해 확인한 뒤 미리보기 이미지도 함께 보여 준다.
    - 채팅창에도 시방서 표(도면 동반 모드)를 함께 출력한다.
 2. **DXF를 만들 수 없는 AI** (코드 실행·파일 제공 불가): 먼저 **"이 환경에서는 DXF 파일을 만들 수 없습니다"**라고 밝히고, 할 수 있는 대안을 묻는다. 예:
    > "대신 스프링 모양과 치수선·치수 공차를 표기한 도면을 SVG(또는 PPT)로 드릴까요? 아니면 부록 A의 파이썬 코드를 드릴 테니 직접 실행하시겠어요?"
-   - 대안을 고르면 그 형식으로 같은 내용(두 뷰, 치수와 공차, 시방서 표)을 만든다.
+   - 대안을 고르면 그 형식으로 같은 내용(두 뷰, 치수와 공차, 시방서 표)을 16-5-1 규칙에 맞춰 만든다.
 3. **이미지 생성 기능(그림 그려 주는 AI)으로 도면을 만들지 않는다.** 치수·비율이 정확하지 않아 도면으로 쓸 수 없다.
 4. 한글 글꼴: 부록 A 코드는 `malgun.ttf`(맑은 고딕)를 지정한다. CAD에서 한글이 깨지면 문자 스타일 `KOR`의 글꼴을 바꾸면 된다고 안내한다.
+
+#### 16-5-1. 도면 작성 규칙 (DXF·SVG·PPT 공통)
+
+**구분 (레이어·색·선)**
+
+| 대상 | 레이어 | 색 (ACI) | 선 |
+|---|---|---|---|
+| 물체 외형선 (스프링) | OUTLINE | 흰색 (7) | 굵은 실선 0.35 |
+| 중심선 | CENTER | 빨강 (1) | 가는 일점쇄선 0.18 |
+| 치수선 · 치수 보조선 · 화살표 | DIM | 초록 (3) | 가는 실선 0.18 |
+| 치수 문자 | DIM | 노랑 (2) | — |
+| 시방서 표 (선·문자) | TABLE | 시안 (4) | 가는 실선 0.18 |
+
+- 물체와 치수가 **색과 굵기로 바로 구분**되어야 한다. 물체와 치수를 같은 색으로 그리지 않는다.
+- 중심선은 일점쇄선이 실제로 보이도록 선 축척(LTSCALE)을 도면 크기에 맞춘다.
+- 흰 배경으로 내보내는 SVG·PPT는 배경을 어둡게 하거나, 흰색 → 검정, 노랑 → 진한 주황처럼 배경에서 보이는 색으로 바꾼다. 구분 원칙은 같다.
+
+**치수 배치 (h = 문자 높이)**
+- 치수 문자는 치수선 **위에 띄워** 쓴다 (간격 ≥ 0.4h). 치수선·치수 보조선·물체선과 **겹치지 않는다**.
+- 치수 보조선은 물체에서 0.4h 띄워 시작하고, 치수선 너머로 0.6h 나온다.
+- 치수선은 물체에서 4h 이상 떨어뜨리고, 치수끼리도 문자가 겹치지 않게 간격을 둔다.
+- 문자가 보조선 사이에 들어가지 않는 작은 치수(선경 등): 화살표는 바깥에서 안쪽을 가리키고, 치수선을 연장해 **문자는 연장선 위 바깥쪽**에 쓴다.
+- 치수 문자는 `항목 값 공차` 형식이다. 예: `자유장 19.5 ±0.5`.
+- 다 그린 뒤 그림으로 렌더링해 **겹침을 확인**한다. 겹치면 위치를 고치고 다시 확인한다. 렌더링할 수 없는 환경이면 확인하지 못했다고 밝힌다.
 
 ### 16-6. 상세 보고서
 판단 근거를 모두 남기는 문서다. 기본은 채팅창에 바로 보이는 일반 마크다운(16-7-7)이고, 사용자가 "Obsidian"을 요청하면 Obsidian 노트(코드 블록 하나)로 준다.
@@ -650,7 +674,7 @@ Obsidian 전용 문법(`<span>` 색상, `> [!…]` 콜아웃, 프로퍼티)을 �
 - [ ] 설계 루프 완료 — 라운딩 후 RSS 재검토까지
 - [ ] 16장 출력 흐름 준수 (권장안 → 형태 질문 → 선택한 것만 출력, 대안은 16-3 조건일 때만)
 - [ ] 시방서 표: 모드별 선경·외경·자유장 표기, 고체장 Max = (Nt 상한+1)×d 상한
-- [ ] DXF: 만들 수 없으면 그렇다고 밝히고 대안(SVG·PPT·코드) 제시, 이미지 생성 도면 금지
+- [ ] DXF: 16-5-1 도면 규칙(색 구분, 치수 문자 겹침 없음), 만들 수 없으면 그렇다고 밝히고 대안(SVG·PPT·코드) 제시, 이미지 생성 도면 금지
 
 ---
 
@@ -677,6 +701,7 @@ Obsidian 전용 문법(`<span>` 색상, `> [!…]` 콜아웃, 프로퍼티)을 �
 | v4.0 (공개판) | ① DIN 공차 수치표 삭제 → DIN EN 15800 출처 링크와 "공차값을 지어내지 말고 사용자에게 받을 것" 지시로 대체 (12-2) ② 결과 형식 선택 추가: Obsidian 노트 / 일반 마크다운 (0장, 16-8) ③ 규격 표기를 DIN 2095 → DIN EN 15800(구 DIN 2095)으로 갱신 ④ 버전·라이선스·면책 문구, 출처 목록 추가 |
 | v4.0.1 | 절차 23단계 문구를 결과 형식 선택에 맞게 정정, 16-8절 구분선 위치 수정 |
 | v4.1 | ① 출력 흐름 개정: 권장안 → 형태 선택(시방서 / 도면 DXF + 시방서 / 상세 보고서) (16-1) ② 대안은 결정할 차이가 있을 때만 표시 (16-3) ③ 시방서 표 형식과 단독·도면 동반 모드, 고체장 Max 규칙 (16-4) ④ DXF 도면 생성과 불가 시 대안 제시 규칙, 부록 A 참고 코드 (16-5) ⑤ 입력 템플릿의 [결과 형식] 항목 삭제, 기존 결과 문서 규칙은 상세 보고서(16-7)로 이동 |
+| v4.2 | 도면 작성 규칙 신설 (16-5-1): 물체·중심선·치수·표를 레이어·색·선 굵기로 구분, 치수 문자를 치수선 위로 띄워 겹침 방지, 작은 치수는 연장선 바깥에 문자, 렌더링으로 겹침 확인. 부록 A 코드 반영 |
 
 ---
 
@@ -721,13 +746,21 @@ S = dict(  # ← 권장안 값으로 바꾼다
 doc = ezdxf.new("R2010", setup=True)
 doc.styles.add("KOR", font="malgun.ttf")          # 한글 글꼴 (없으면 CAD에서 대체 글꼴 지정)
 doc.dimstyles.get("Standard").dxf.dimtxsty = "KOR"
-for name, color, lt in [("OUTLINE", 7, "CONTINUOUS"), ("CENTER", 1, "CENTER"), ("DIM", 3, "CONTINUOUS"), ("TEXT", 4, "CONTINUOUS")]:
-    doc.layers.add(name, color=color, linetype=lt)
+# 도면 규칙(지침서 16-5-1): 물체·중심선·치수·표를 레이어와 색으로 구분한다
+#   OUTLINE 흰색(7) 굵게 / CENTER 빨강(1) 일점쇄선 / DIM 치수선·보조선 초록(3), 치수 문자 노랑(2) / TABLE 시안(4)
+for name, color, lt, lw in [("OUTLINE", 7, "CONTINUOUS", 35), ("CENTER", 1, "CENTER", 18),
+                            ("DIM", 3, "CONTINUOUS", 18), ("TABLE", 4, "CONTINUOUS", 18)]:
+    doc.layers.add(name, color=color, linetype=lt, lineweight=lw)
 m = doc.modelspace()
 d, OD, L0, Nt = S["d"], S["OD"], S["L0"], S["Nt"]
 r = OD / 2
 h = max(OD, L0) / 40                                   # 문자 높이 (도면 크기 비례)
-dim = dict(dimstyle="Standard", override={"dimtxt": h, "dimasz": h * 0.8, "dimexo": h * 0.3, "dimexe": h * 0.5, "dimgap": h * 0.3}, dxfattribs={"layer": "DIM"})
+doc.header["$LTSCALE"] = h * 0.4                       # 작은 도면에서도 중심선이 일점쇄선으로 보이게
+doc.header["$LWDISPLAY"] = 1
+# 치수 문자는 치수선 "위"에 띄워 쓴다(dimtad=1, dimgap) → 치수선·보조선과 겹치지 않음
+DS = {"dimtxt": h, "dimasz": h * 0.8, "dimexo": h * 0.4, "dimexe": h * 0.6, "dimgap": h * 0.4,
+      "dimtad": 1, "dimtih": 0, "dimtoh": 0, "dimclrd": 3, "dimclre": 3, "dimclrt": 2}
+dim = dict(dimstyle="Standard", override=DS, dxfattribs={"layer": "DIM"})
 O = dict(layer="OUTLINE")
 
 # 측면도: 외형선 + 코일(앞면 선)
@@ -744,7 +777,15 @@ for y0 in ys:                                          # 코일 한 권 = 기울
     m.add_line((-r, y0 - d / 2), (r, min(y0 + d / 2, L0)), dxfattribs=O)
 m.add_line((0, -h * 2), (0, L0 + h * 2), dxfattribs={"layer": "CENTER"})
 m.add_linear_dim(base=(-r - h * 4, 0), p1=(-r, 0), p2=(-r, L0), angle=90, text=f"자유장 {L0:g} {S['L0_tol']}", **dim).render()
-m.add_linear_dim(base=(r + h * 6, 0), p1=(r, L0 - d), p2=(r, L0), angle=90, text=f"선경 {d:.2f} {S['d_tol']}", **dim).render()
+txt_d = f"선경 {d:.2f} {S['d_tol']}"
+x_d = r + h * 5
+m.add_line((r + h * 0.4, L0 - d), (x_d + h * 0.6, L0 - d), dxfattribs={"layer": "DIM"})   # 보조선
+m.add_line((r + h * 0.4, L0), (x_d + h * 0.6, L0), dxfattribs={"layer": "DIM"})
+m.add_line((x_d, L0 + h * 2), (x_d, L0 - d - h * 1.5 - len(txt_d) * h * 0.95), dxfattribs={"layer": "DIM"})  # 치수선 + 문자 받침 연장
+for yy, sgn in [(L0, 1), (L0 - d, -1)]:                # 바깥에서 안쪽을 가리키는 화살표
+    m.add_solid([(x_d, yy), (x_d - h * 0.25, yy + sgn * h * 0.8), (x_d + h * 0.25, yy + sgn * h * 0.8)], dxfattribs={"layer": "DIM"})
+m.add_text(txt_d, height=h, rotation=90, dxfattribs={"layer": "DIM", "style": "KOR", "color": 2}).set_placement(
+    (x_d - h * 0.4, L0 - d - h * 1.5), align=TextEntityAlignment.BOTTOM_RIGHT)   # 치수선 왼쪽(위)에 띄워 아래로
 
 # 정면도: 외경·내경 원 + 외경 치수
 cy = -OD - h * 6
@@ -757,20 +798,20 @@ m.add_linear_dim(base=(0, cy - r - h * 4), p1=(-r, cy), p2=(r, cy), text=f"외�
 x0, y0, rh = r + h * 14, L0 + h * 2, h * 2.2
 cw = [h * 9, h * 21, h * 5]
 rows = S["spec"]
-T = dict(layer="TEXT", style="KOR", height=h)
+T = dict(layer="TABLE", style="KOR", height=h)
 for i, row in enumerate(rows):
     yy = y0 - i * rh
-    m.add_line((x0, yy), (x0 + sum(cw), yy), dxfattribs={"layer": "TEXT"})
+    m.add_line((x0, yy), (x0 + sum(cw), yy), dxfattribs={"layer": "TABLE"})
     xx = x0
     for c, txt in zip(cw, row):
         if txt:
             m.add_text(txt, dxfattribs=T).set_placement((xx + h * 0.5, yy - rh / 2), align=TextEntityAlignment.MIDDLE_LEFT)
         xx += c
 yb = y0 - len(rows) * rh
-m.add_line((x0, yb), (x0 + sum(cw), yb), dxfattribs={"layer": "TEXT"})
+m.add_line((x0, yb), (x0 + sum(cw), yb), dxfattribs={"layer": "TABLE"})
 xx = x0
 for c in [0] + cw:
-    xx += c; m.add_line((xx, y0), (xx, yb), dxfattribs={"layer": "TEXT"})
+    xx += c; m.add_line((xx, y0), (xx, yb), dxfattribs={"layer": "TABLE"})
 
 doc.saveas(S["file"])
 print("saved", S["file"])
