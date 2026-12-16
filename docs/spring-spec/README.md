@@ -6,7 +6,7 @@ AI에게 조건만 입력하면 압축 코일 스프링의 형상 후보를 계�
 |---|---|
 | 현재 버전 | **v4.0.1** (2026-12-16) |
 | 지침서 파일 | [spring_spec_guide.md](spring_spec_guide.md) |
-| 버전 고정 링크 | [v4.0](https://github.com/grandir2/hesse-log/blob/v4.0/docs/spring-spec/spring_spec_guide.md) (v4.0.1 태그는 릴리스 생성 후 추가) |
+| 버전 고정 링크 | [v4.0.1](https://github.com/grandir2/hesse-log/blob/v4.0.1/docs/spring-spec/spring_spec_guide.md) · [v4.0](https://github.com/grandir2/hesse-log/blob/v4.0/docs/spring-spec/spring_spec_guide.md) · [전체 릴리스](https://github.com/grandir2/hesse-log/releases) |
 | 변경 이력 | [CHANGELOG.md](CHANGELOG.md) |
 | 라이선스 | [CC BY 4.0](LICENSE.md) — 출처를 밝히면 복사·수정·상업적 이용 자유 |
 
