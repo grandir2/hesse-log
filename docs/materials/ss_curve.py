@@ -24,11 +24,15 @@ MATS = [
     ("A6061-T6",      69, 275, 310, 0.08, 0.12, 0.06, "#ee7fac", "-",  0),
     ("A5052-H32",     70, 195, 230, 0.07, 0.12, 0.07, "#008a17", "--", 0),
     ("AZ31B-H24",     45, 215, 290, 0.13, 0.15, 0.03, "#6a4ce2", ":",  0),
+    ("SPCC",         205, 210, 330, 0.25, 0.40, 0.12, "#ec4647", (0, (7, 2, 1.5, 2)), 0),
 ]
+LFS = 11  # 라벨 글꼴(pt) — velog 본문 폭(약 768px)에서 읽히는 크기
 
 
 # 곡선 다발 안쪽 항복점 라벨 위치 (데이터 좌표: ε %, σ MPa)
-PIN = {
+PIN_Y = {"SUS304": (0.3, 488), "쾌삭황동 C3604": (1.38, 500), "A6061-T6": (1.13, 263), "SUS303": (0.86, 120), "SM45C (N)": (0.66, 446)}
+PIN_U = {"AZ31B-H24": (33, 252)}
+PIN = {} if True else {
     "SM45C (N)": (1.05, 452),
     "SUS304": (0.36, 470),
     "쾌삭황동 C3604": (1.2, 386),
@@ -140,7 +144,7 @@ def place_labels(fig, ax, anchors, polys_disp, fixed_boxes):
     results = []
     # 크기 측정
     for a in anchors:
-        t = ax.text(0, 0, a["text"], fontsize=a.get("fs", 9.5), linespacing=1.25)
+        t = ax.text(0, 0, a["text"], fontsize=a.get("fs", LFS), linespacing=1.25)
         bb = t.get_window_extent(renderer)
         a["w"], a["h"] = bb.width + 8, bb.height + 6
         t.remove()
@@ -190,7 +194,7 @@ def place_labels(fig, ax, anchors, polys_disp, fixed_boxes):
                   end = np.array([ex, ey])
                   lb = sum(1 for p in placed if seg_hits_box(start, end, p.padded(2)))
                   lb += sum(1 for rr in results if seg_hits_box(rr["line"][0], rr["line"][1], bb.padded(3)))
-                  cost = 2.2 * r + 450 * cr + 2000 * lc + 2000 * lb
+                  cost = 2.2 * r + 450 * cr + (100000 * (lb + lc))
                   if best is None or cost < best[0]:
                       best = (cost, bb, (start, np.array([ex, ey])), cr)
               if best is not None and best[0] < 2.2 * r:
@@ -202,9 +206,9 @@ def place_labels(fig, ax, anchors, polys_disp, fixed_boxes):
 
 
 def main(out_main, out_zoom):
-    fig, ax = plt.subplots(figsize=(13, 7.6), dpi=160)
-    fig.subplots_adjust(left=0.07, right=0.985, top=0.9, bottom=0.11)
-    BRK, FR = 2.0, 0.32
+    fig, ax = plt.subplots(figsize=(8.6, 7.6), dpi=240)
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.86, bottom=0.09)
+    BRK, FR = 2.0, 0.40
     def fwd(x):
         x = np.asarray(x, float)
         return np.where(x <= BRK, x / BRK * FR, FR + (x - BRK) / (60 - BRK) * (1 - FR))
@@ -217,7 +221,7 @@ def main(out_main, out_zoom):
     ax.set_xticks([0, 0.5, 1, 1.5, 2, 10, 20, 30, 40, 50, 60])
     ax.set_xticklabels(["0", "0.5", "1", "1.5", "2", "10", "20", "30", "40", "50", "60"])
     ax.axvline(BRK, color=AXIS, lw=1, ls=(0, (4, 3)), zorder=1)
-    ax.text(BRK, 745, "  ← 0~2% 확대  |  2% 이후 압축 →", color=INK2, fontsize=9, va="top", ha="center",
+    ax.text(BRK, 748, "← 0~2% 확대 | 2% 이후 압축 →", color=INK2, fontsize=10, va="top", ha="center",
             bbox=dict(fc="white", ec="none", pad=1))
     ax.set_yticks(range(0, 751, 100))
     ax.grid(True, color=GRID, lw=0.8)
@@ -227,17 +231,23 @@ def main(out_main, out_zoom):
     for s in ("left", "bottom"):
         ax.spines[s].set_color(AXIS)
     ax.tick_params(colors=INK2, labelsize=10)
-    ax.set_xlabel("공칭 변형률 ε (%)", color=INK2, fontsize=11)
-    ax.set_ylabel("공칭 응력 σ (MPa)", color=INK2, fontsize=11)
-    fig.text(0.07, 0.955, "기계재료 대표 응력-변형률 곡선 (상온 인장)", fontsize=16, color=INK, weight="bold")
-    fig.text(0.07, 0.925, "●: 0.2% 항복강도 σy   ▲: 인장강도 σu   ×: 파단(연신율)   ·   대표값 기반 개략 곡선, 실측 시험 데이터 아님",
-             fontsize=10, color=INK2)
+    ax.set_xlabel("공칭 변형률 ε (%)", color=INK2, fontsize=12)
+    ax.set_ylabel("공칭 응력 σ (MPa)", color=INK2, fontsize=12)
+    ax.tick_params(labelsize=11)
+    fig.text(0.1, 0.955, "기계재료 대표 응력-변형률 곡선 (상온 인장)", fontsize=17, color=INK, weight="bold")
+    fig.text(0.1, 0.922, "●: 0.2% 항복강도 σy   ▲: 인장강도 σu   ×: 파단(연신율)", fontsize=11, color=INK2)
+    fig.text(0.1, 0.895, "대표값 기반 개략 곡선 · 실측 시험 데이터 아님", fontsize=11, color=INK2)
 
     curves = []
     for name, E, sy, su, eu, ef, drop, col, ls, pl in MATS:
         x, y = curve(E, sy, su, eu, ef, drop, pl)
         ax.plot(x, y, color=col, lw=2.2, ls=ls, solid_capstyle="round", zorder=3)
         curves.append((x, y))
+    from matplotlib.lines import Line2D
+    handles = [Line2D([0], [0], color=m[7], lw=2.4, ls=m[8]) for m in MATS]
+    leg = ax.legend(handles, [m[0] for m in MATS], loc="lower right", fontsize=LFS, frameon=True,
+                    framealpha=1, edgecolor=GRID, ncol=2, handlelength=2.6, columnspacing=1.2,
+                    borderpad=0.6, bbox_to_anchor=(0.995, 0.01))
 
     fig.canvas.draw()
     polys_disp = [ax.transData.transform(np.column_stack(c)) for c in curves]
@@ -250,12 +260,15 @@ def main(out_main, out_zoom):
         ax.plot([yx], [yy], "o", ms=7, color=col, mec="white", mew=1.6, zorder=5)
         ax.plot([ux], [uy], "^", ms=8, color=col, mec="white", mew=1.6, zorder=5)
         ax.plot([fx], [fy], "x", ms=8, color=col, mew=2.2, zorder=5)
-        ya = dict(xy=(yx, yy), text=f"{name}  σy {sy}", color=col, prio=0 if ux < 30 else 1)
-        if name in PIN:
-            ya["pos"] = PIN[name]
+        ya = dict(xy=(yx, yy), text=f"σy {sy}", color=col, prio=-2 if name.startswith("SUS") else 0)
+        if name in PIN_Y:
+            ya["pos"] = PIN_Y[name]
         anchors.append(ya)
-        anchors.append(dict(xy=(ux, uy), text=f"{name}  σu {su} · 연신 {round(ef*100)}%", color=col,
-                            prio=0 if ux < 30 else 1))
+        ua = dict(xy=(ux, uy), text=f"{name}  σu {su} · 연신 {round(ef*100)}%", color=col,
+                  prio=0 if ux < 30 else 1)
+        if name in PIN_U:
+            ua["pos"] = PIN_U[name]
+        anchors.append(ua)
 
     # 마커도 피하도록 마커 박스를 고정 장애물로
     fixed = []
@@ -263,6 +276,7 @@ def main(out_main, out_zoom):
         d = ax.transData.transform(a["xy"])
         fixed.append(Bbox.from_bounds(d[0] - 6, d[1] - 6, 12, 12))
 
+    fixed.append(leg.get_window_extent(fig.canvas.get_renderer()).padded(6))
     res = place_labels(fig, ax, anchors, polys_disp, fixed)
     inv = ax.transData.inverted()
     total_cross = 0
@@ -272,18 +286,24 @@ def main(out_main, out_zoom):
         c = inv.transform(((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2))
         s, e = inv.transform(r["line"][0]), inv.transform(r["line"][1])
         ax.plot([s[0], e[0]], [s[1], e[1]], color=a["color"], lw=0.9, zorder=4)
-        ax.text(c[0], c[1], a["text"], ha="center", va="center", fontsize=9.5, color=INK, zorder=6,
+        ax.text(c[0], c[1], a["text"], ha="center", va="center", fontsize=LFS, color=INK, zorder=6,
                 bbox=dict(boxstyle="round,pad=0.28", fc="white", ec=a["color"], lw=1.0))
         total_cross += r["cr"]
     print("leader-curve crossings:", total_cross)
+    for r1 in res:
+        for r2 in res:
+            if r1 is r2: continue
+            if seg_hits_box(r1["line"][0], r1["line"][1], r2["bb"]):
+                print("VIOLATION leader", anchors[r1["i"]]["text"], "-> box", anchors[r2["i"]]["text"])
+        print("  ", anchors[r1["i"]]["text"], "cr", r1["cr"])
     fig.savefig(out_main, facecolor="white")
     plt.close(fig)
 
     # ---- 탄성 구간 확대 ----
-    fig, ax = plt.subplots(figsize=(13, 6.2), dpi=160)
-    fig.subplots_adjust(left=0.07, right=0.985, top=0.86, bottom=0.13)
+    fig, ax = plt.subplots(figsize=(8.6, 6.6), dpi=240)
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.84, bottom=0.11)
     ax.set_xlim(0, 0.8)
-    ax.set_ylim(0, 480)
+    ax.set_ylim(0, 510)
     ax.grid(True, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
@@ -291,10 +311,11 @@ def main(out_main, out_zoom):
     for s in ("left", "bottom"):
         ax.spines[s].set_color(AXIS)
     ax.tick_params(colors=INK2, labelsize=10)
-    ax.set_xlabel("공칭 변형률 ε (%)", color=INK2, fontsize=11)
-    ax.set_ylabel("공칭 응력 σ (MPa)", color=INK2, fontsize=11)
-    fig.text(0.07, 0.94, "탄성 구간 확대 (ε 0 ~ 0.8 %) — 기울기 = 탄성계수 E (강성)", fontsize=15, color=INK, weight="bold")
-    fig.text(0.07, 0.9, "같은 하중에서 기울기가 낮을수록 더 많이 늘어난다 · ●: 0.2% 항복강도", fontsize=10, color=INK2)
+    ax.set_xlabel("공칭 변형률 ε (%)", color=INK2, fontsize=12)
+    ax.set_ylabel("공칭 응력 σ (MPa)", color=INK2, fontsize=12)
+    ax.tick_params(labelsize=11)
+    fig.text(0.1, 0.945, "탄성 구간 확대 — 기울기 = 탄성계수 E (강성)", fontsize=17, color=INK, weight="bold")
+    fig.text(0.1, 0.9, "기울기가 낮을수록 같은 하중에서 더 많이 늘어난다 · ●: 0.2% 항복강도", fontsize=11, color=INK2)
     curves = []
     for name, E, sy, su, eu, ef, drop, col, ls, pl in MATS:
         x, y = curve(E, sy, su, eu, ef, drop, pl)
@@ -311,8 +332,18 @@ def main(out_main, out_zoom):
             d = ax.transData.transform((yx, yy))
             fixed.append(Bbox.from_bounds(d[0] - 6, d[1] - 6, 12, 12))
         # 라벨 앵커: 탄성 직선 위 (σ = 0.6σy)
-        xys = [(f * sy / (E * 10), f * sy) for f in (0.25, 0.35, 0.45, 0.55, 0.65)]
-        anchors.append(dict(xy=xys[2], xys=xys, text=f"{name}  E {E} GPa", color=col))
+        group = {"SM45C (N)": "강재·SUS (SM45C·SPCC·SUS303·SUS304)  E 193~205 GPa",
+                 "A6061-T6": "알루미늄 (A6061·A5052)  E 69~70 GPa",
+                 "쾌삭황동 C3604": "쾌삭황동 C3604  E 97 GPa",
+                 "AZ31B-H24": "마그네슘 AZ31B  E 45 GPa"}
+        if name in group:
+            xys = [(f * sy / (E * 10), f * sy) for f in (0.25, 0.35, 0.45, 0.55, 0.65)]
+            anchors.append(dict(xy=xys[2], xys=xys, text=group[name], color=INK2 if name in ("SM45C (N)", "A6061-T6") else col))
+    from matplotlib.lines import Line2D
+    leg = ax.legend([Line2D([0], [0], color=m[7], lw=2.4, ls=m[8]) for m in MATS], [m[0] for m in MATS],
+                    loc="lower right", fontsize=LFS - 1, ncol=2, framealpha=1, edgecolor=GRID, handlelength=2.4)
+    fig.canvas.draw()
+    fixed.append(leg.get_window_extent(fig.canvas.get_renderer()).padded(6))
     res = place_labels(fig, ax, anchors, polys_disp, fixed)
     inv = ax.transData.inverted()
     for r in res:
@@ -321,7 +352,7 @@ def main(out_main, out_zoom):
         c = inv.transform(((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2))
         s, e = inv.transform(r["line"][0]), inv.transform(r["line"][1])
         ax.plot([s[0], e[0]], [s[1], e[1]], color=a["color"], lw=0.9, zorder=4)
-        ax.text(c[0], c[1], a["text"], ha="center", va="center", fontsize=9.5, color=INK, zorder=6,
+        ax.text(c[0], c[1], a["text"], ha="center", va="center", fontsize=LFS, color=INK, zorder=6,
                 bbox=dict(boxstyle="round,pad=0.28", fc="white", ec=a["color"], lw=1.0))
     fig.savefig(out_zoom, facecolor="white")
     plt.close(fig)
